@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>11th Chemistry – Daily 50Q Test</title>
+<style>
+body{font-family:Arial;background:#eef1ff;margin:0}
+header{background:#0d47a1;color:white;padding:15px;text-align:center;font-size:22px}
+.box{background:white;margin:10px;padding:15px;border-radius:10px}
+.option{background:#e8eaf6;padding:10px;margin-top:6px;border-radius:6px;cursor:pointer}
+.correct{background:#c8e6c9}
+.wrong{background:#ffcdd2}
+#timer{color:#d32f2f;font-weight:bold}
+button{width:100%;padding:10px;margin-top:10px;background:#5c6bc0;color:white;border:none;border-radius:6px}
+</style>
+</head>
+
+<body>
+
+<header>🧪 11th Chemistry – DAILY 50 QUESTION TEST</header>
+
+<div class="box">
+📊 Attempts: <span id="attempts">0</span><br>
+🏆 Best: <span id="best">0</span><br>
+📈 Average: <span id="avg">0</span><br>
+📝 Last: <span id="last">0</span>
+</div>
+
+<div class="box">⏱️ Time Left: <span id="timer">50:00</span></div>
+
+<div class="box" id="quizBox">
+<h3 id="question">Click Start Test</h3>
+<div id="options"></div>
+<div id="explanation"></div>
+<button onclick="startTest()">🔥 Start Today’s Test</button>
+</div>
+
+<script>
+// ---------- PROGRESS ----------
+let stats=JSON.parse(localStorage.getItem("chemStats"))||{a:0,b:0,t:0,l:0};
+function showStats(){
+attempts.innerText=stats.a;
+best.innerText=stats.b;
+avg.innerText=stats.a?(stats.t/stats.a).toFixed(1):0;
+last.innerText=stats.l;
+}
+showStats();
+
+// ---------- 50 QUESTION BANK ----------
+let bank=[
+// Thermodynamics (10)
+{q:"First law of thermodynamics states:",o:["Energy created","Energy destroyed","Energy conserved","Energy lost"],a:2,e:"Energy is conserved."},
+{q:"ΔH of exothermic reaction is:",o:["Positive","Negative","Zero","Infinite"],a:1,e:"Heat is released."},
+{q:"State function is:",o:["q","w","ΔH","path"],a:2,e:"ΔH depends only on state."},
+{q:"Unit of enthalpy:",o:["J","J mol⁻¹","mol","K"],a:1,e:"Enthalpy is energy per mole."},
+{q:"Endothermic reactions:",o:["Release heat","Absorb heat","No heat","Infinite heat"],a:1,e:"Heat absorbed."},
+{q:"Entropy measures:",o:["Energy","Randomness","Heat","Work"],a:1,e:"Entropy = disorder."},
+{q:"ΔG < 0 means:",o:["Non-spontaneous","Spontaneous","Equilibrium","Impossible"],a:1,e:"Negative ΔG → spontaneous."},
+{q:"Universe consists of:",o:["System","Surroundings","Both","None"],a:2,e:"Universe = system + surroundings."},
+{q:"Isothermal process occurs at:",o:["Constant T","Constant P","Constant V","Constant H"],a:0,e:"Temperature constant."},
+{q:"Adiabatic process has:",o:["Heat flow","No heat flow","Constant T","Constant H"],a:1,e:"No heat exchange."},
+
+// Equilibrium & Ksp (20)
+{q:"Salt of weak acid + strong base gives:",o:["Acidic","Basic","Neutral","Buffer"],a:1,e:"Anion hydrolyses."},
+{q:"Common ion effect follows:",o:["Hess","Boyle","Le Chatelier","Raoult"],a:2,e:"Equilibrium shifts backward."},
+{q:"Ksp applies to:",o:["All salts","Soluble salts","Sparingly soluble","Gases"],a:2,e:"Only sparingly soluble salts."},
+{q:"Lower Ksp means:",o:["More soluble","Less soluble","Equal","Zero"],a:1,e:"Inverse relation."},
+{q:"AgCl ⇌ Ag⁺ + Cl⁻, Ksp is:",o:["[AgCl]","[Ag⁺]+[Cl⁻]","[Ag⁺][Cl⁻]","[Ag⁺]/[Cl⁻]"],a:2,e:"Product of ions."},
+{q:"If Ksp = s², s equals:",o:["√Ksp","Ksp","1/Ksp","Ksp²"],a:0,e:"For 1:1 salt."},
+{q:"Buffer resists change in:",o:["T","P","pH","V"],a:2,e:"Maintains pH."},
+{q:"pH of salt NH₄Cl is:",o:[">7","<7","=7","0"],a:1,e:"Acidic salt."},
+{q:"CH₃COONa solution is:",o:["Acidic","Basic","Neutral","Buffer"],a:1,e:"Basic salt."},
+{q:"Selective precipitation uses:",o:["Entropy","Common ion","Gibbs","pH"],a:1,e:"Based on common ion."},
+{q:"Simultaneous solubility involves:",o:["One salt","Two salts","No ions","Gas"],a:1,e:"Two salts with common ion."},
+{q:"Hydrolysis constant depends on:",o:["Ka/Kb","Pressure","Volume","Mass"],a:0,e:"Depends on acid/base strength."},
+{q:"Solubility increases with:",o:["Lower T","Higher T","Pressure","pH only"],a:1,e:"Generally with temperature."},
+{q:"AgCl solubility decreases with:",o:["Water","NaCl","Heat","AgNO₃"],a:1,e:"Common ion Cl⁻."},
+{q:"Ksp unit is:",o:["mol","mol²","mol²L⁻²","unitless"],a:2,e:"Depends on stoichiometry."},
+{q:"Precipitation occurs when:",o:["IP<Ksp","IP=Ksp","IP>Ksp","Always"],a:2,e:"Ion product exceeds Ksp."},
+{q:"Buffer contains:",o:["Strong acid","Weak acid + salt","Strong base","Neutral salt"],a:1,e:"Weak acid/base + salt."},
+{q:"pH of buffer remains:",o:["Same","Zero","Infinite","Random"],a:0,e:"Resists change."},
+{q:"Hydrolysis increases with:",o:["Dilution","Pressure","Salt mass","Temp decrease"],a:0,e:"Dilution increases hydrolysis."},
+{q:"Solubility product is constant at:",o:["All T","High T","Low T","Given T"],a:3,e:"Constant at fixed T."},
+
+// Organic Chemistry (20)
+{q:"Hybridisation in alkanes:",o:["sp","sp²","sp³","dsp²"],a:2,e:"Single bonds."},
+{q:"Hybridisation in alkenes:",o:["sp","sp²","sp³","dsp²"],a:1,e:"Double bonds."},
+{q:"Hybridisation in alkynes:",o:["sp","sp²","sp³","dsp²"],a:0,e:"Triple bonds."},
+{q:"Sigma bond formed by:",o:["Sidewise","Head-on","π overlap","d overlap"],a:1,e:"Head-on overlap."},
+{q:"Pi bond is:",o:["Strong","Weak","Ionic","Metallic"],a:1,e:"Weaker than sigma."},
+{q:"Double bond contains:",o:["1σ","1σ+1π","2σ","2π"],a:1,e:"One sigma + one pi."},
+{q:"Benzene has π electrons:",o:["4","6","8","10"],a:1,e:"Aromatic."},
+{q:"Aromaticity requires:",o:["Planar","Cyclic","Conjugated","All"],a:3,e:"All conditions needed."},
+{q:"Huckel rule is:",o:["4n","2n","4n+2","n+2"],a:2,e:"Aromatic rule."},
+{q:"Hyperconjugation involves:",o:["π","σ","Lone pair","Ions"],a:1,e:"Sigma electrons."},
+{q:"Stronger acid has:",o:["Less ionisation","More ionisation","No ionisation","Same"],a:1,e:"Ionises more."},
+{q:"Electron withdrawing group:",o:["+I","–I","+R","None"],a:1,e:"Pulls electrons."},
+{q:"Chain isomerism differs in:",o:["Position","Carbon chain","Group","Geometry"],a:1,e:"Different chain."},
+{q:"Position isomerism differs in:",o:["Chain","Group position","Formula","Shape"],a:1,e:"Position change."},
+{q:"Functional isomerism differs in:",o:["Formula","Group","Chain","Mass"],a:1,e:"Different functional group."},
+{q:"Metamerism occurs in:",o:["Alcohol","Ether","Alkane","Alkene"],a:1,e:"Ethers show metamerism."},
+{q:"Ring-chain isomerism is:",o:["Structural","Optical","Geometrical","Conformational"],a:0,e:"Structural isomerism."},
+{q:"Geometrical isomerism occurs in:",o:["Single bond","Double bond","Triple bond","Ionic"],a:1,e:"Restricted rotation."},
+{q:"E configuration means:",o:["Same side","Opposite side","Random","Linear"],a:1,e:"Entgegen = opposite."},
+{q:"Z configuration means:",o:["Same side","Opposite","Random","None"],a:0,e:"Zusammen = same."}
+];
+
+// ---------- TEST ENGINE ----------
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
+shuffle(bank);
+let questions=bank;
+let i=0,score=0,time=3000,timer;
+
+function startTest(){
+i=0;score=0;time=3000;
+loadQ();
+timer=setInterval(()=>{
+time--;
+timerSpan.innerText=`${Math.floor(time/60)}:${(time%60).toString().padStart(2,'0')}`;
+if(time<=0){clearInterval(timer);endTest();}
+},1000);
+}
+
+function loadQ(){
+if(i>=questions.length){endTest();return;}
+question.innerText=`Q${i+1}. ${questions[i].q}`;
+options.innerHTML="";
+questions[i].o.forEach((op,idx)=>{
+options.innerHTML+=`<div class="option" onclick="check(${idx})">${op}</div>`;
+});
+}
+
+function check(sel){
+let q=questions[i];
+let ops=document.getElementsByClassName("option");
+if(sel===q.a){ops[sel].classList.add("correct");score++;}
+else{ops[sel].classList.add("wrong");ops[q.a].classList.add("correct");}
+explanation.innerHTML="📖 "+q.e;
+setTimeout(()=>{i++;loadQ();},900);
+}
+
+function endTest(){
+clearInterval(timer);
+stats.a++;stats.l=score;stats.t+=score;if(score>stats.b)stats.b=score;
+localStorage.setItem("chemStats",JSON.stringify(stats));
+quizBox.innerHTML=`<h2>🎉 Completed</h2><h3>Score: ${score}/50</h3><button onclick="location.reload()">New Test 🔄</button>`;
+showStats();
+}
+</script>
+
+</body>
+</html>
